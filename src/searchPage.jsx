@@ -20,28 +20,23 @@ const SearchPage = () => {
         console.log(data.items.length)
         setBookList(data.items || [])
     }
-    const fetchCategory = async () => {
-        let query2 = ""
-        if (category === 'Self-Help')
-        {
-            query2 = "life purpose"
-        }
-        else if (category === 'Business & Economics')
-        {
-            query2 = "investment strategy"
-        }
-        else
-        {
-            query2 = category
-        } 
-        const res = await fetch(
-        `https://www.googleapis.com/books/v1/volumes?q=subject:${encodeURIComponent(category)}+${encodeURIComponent(query2)}&orderBy=relevance&printType=books&maxResults=40&key=${API_KEY}`)
-        const data = await res.json()
-        setBookList(data.items || [])
-    }
     useEffect(() => {
         if (!category) return
+        let ignore = false
+
+        const fetchCategory = async () => {
+            let query2 = category
+            if (category === 'happiness success') query2 = "life purpose"
+            else if (category === 'Business & Economics') query2 = "investment strategy"
+
+            const res = await fetch(
+                `https://www.googleapis.com/books/v1/volumes?q=subject:${encodeURIComponent(category)}+${encodeURIComponent(query2)}&orderBy=relevance&printType=books&maxResults=40&key=${API_KEY}`)
+            const data = await res.json()
+            if (!ignore) setBookList(data.items || [])
+        }
         fetchCategory()
+
+        return () => { ignore = true }
     }, [category])
 
     useEffect(() => {
@@ -187,7 +182,7 @@ const SearchPage = () => {
                 </p>
             </div>
             <div className="embeddedBookView" id="preview">
-            {isbn && isbn !== "N/A" ? (
+            {isbn && isbn !== "N/A" && selectedBook.accessInfo?.embeddable ? (
                 <EmbeddedViewer isbn={isbn} />
             ) : (
                 <div style={{ padding: '20px', color: '#777', fontStyle: 'italic' }}>
