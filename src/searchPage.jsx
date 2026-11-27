@@ -87,7 +87,11 @@ const SearchPage = () => {
         {!clickBook && (<div className="bookpage">
             <h1 className="title">BookBase</h1>
             <div className="searchbar">
-                <button className="search" onClick={handleCategoryChange}>
+                <button className="search" onClick={() => {
+                    setSearchItem("")
+                    setCategory("")
+                    test(RECOMMENDED_QUERY)
+                }}>
                     <img src="book.png" alt="📖"/>
                 </button>
                 <select className="genreSelect" value={category} onChange={handleCategoryChange}>
