@@ -10,14 +10,17 @@ const SearchPage = () => {
     const [selectedBook, setSelectedBook] = useState(null)
     const [category, setCategory] = useState("")
     const [availability, setAvailability] = useState(null)
+    const [loading, setLoading] = useState(true)
 
     const RECOMMENDED_QUERY = "Harry Potter Atomic Habits life"
     const test = async (overrideQuery) => {
+        setLoading(true)
         const query = overrideQuery || searchItem || RECOMMENDED_QUERY
         const res = await fetch(
         `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&orderBy=relevance&maxResults=40&key=${API_KEY}`)
         const data = await res.json()
         setBookList(data.items || [])
+        setLoading(false)
     }
     useEffect(() => {
         if (!category) return
@@ -31,10 +34,11 @@ const SearchPage = () => {
             const res = await fetch(
                 `https://www.googleapis.com/books/v1/volumes?q=subject:${encodeURIComponent(category)}+${encodeURIComponent(query2)}&orderBy=relevance&printType=books&maxResults=40&key=${API_KEY}`)
             const data = await res.json()
-            if (!ignore) setBookList(data.items || [])
+            if (!ignore) 
+                setBookList(data.items || [])
+                setLoading(false)
         }
         fetchCategory()
-
         return () => { ignore = true }
     }, [category])
 
@@ -58,6 +62,7 @@ const SearchPage = () => {
     }
     const handleCategoryChange = (event) => {
         setSearchItem("")
+        setLoading(true)
         if (!event.target.value)
         {
             test(RECOMMENDED_QUERY)
@@ -118,7 +123,8 @@ const SearchPage = () => {
                 </button>
             </div>
             <div className="booklist">
-                {bookList.length > 0 ? (bookList.map((book) => (
+                {loading ? (<h3>Loading...</h3>)
+                : bookList.length > 0 ? (bookList.map((book) => (
                     <button className="bookCard" key={book.id} onClick={() => handleBookClick(book)}>
                         <img className="thumbnail" src = {book.volumeInfo.imageLinks?.thumbnail} alt={book.id}/>
                         <h2>{book.volumeInfo.title}</h2>
@@ -135,7 +141,7 @@ const SearchPage = () => {
                             }) : " "}
                         </p>
                     </button>
-                ))) : <h3>No results found</h3>}
+                ))) : (<h3>No results found</h3>)}
             </div>
         </div>)}
         {clickBook && (<><div className="bookviewer">
