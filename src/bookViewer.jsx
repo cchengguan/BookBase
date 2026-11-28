@@ -1,15 +1,12 @@
 import { useEffect, useRef } from 'react';
 
-const EmbeddedViewer = ({ isbn }) => {
+const EmbeddedViewer = ({ id }) => {
   const canvasRef = useRef(null);
-
   useEffect(() => {
-    if (!isbn || !canvasRef.current) return;
-
     canvasRef.current.innerHTML = '';
     const viewer = new google.books.DefaultViewer(canvasRef.current);
-    viewer.load(isbn.startsWith('ISBN:') ? isbn : `ISBN:${isbn}`);
-  }, [isbn]);
+    viewer.load(id);
+  }, [id]);
 
   return (
     <div

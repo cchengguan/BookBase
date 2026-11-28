@@ -15,9 +15,8 @@ const SearchPage = () => {
     const test = async (overrideQuery) => {
         const query = overrideQuery || searchItem || RECOMMENDED_QUERY
         const res = await fetch(
-        `https://www.googleapis.com/books/v1/volumes?q=${query}&orderBy=relevance&maxResults=40&key=${API_KEY}`)
+        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&orderBy=relevance&maxResults=40&key=${API_KEY}`)
         const data = await res.json()
-        console.log(data.items.length)
         setBookList(data.items || [])
     }
     useEffect(() => {
@@ -65,7 +64,7 @@ const SearchPage = () => {
         }
         setCategory(event.target.value)
     }
-    const isbn = selectedBook?.volumeInfo.industryIdentifiers?.[1]?.identifier ?? selectedBook?.volumeInfo.industryIdentifiers?.[0]?.identifier ?? null
+    const isbn = selectedBook?.volumeInfo.industryIdentifiers?.find((i) => i.type.startsWith('ISBN'))?.identifier ?? null
 
     useEffect(() => {
         const fetchAvailability = async (isbn) => {
@@ -119,7 +118,7 @@ const SearchPage = () => {
                 </button>
             </div>
             <div className="booklist">
-                {bookList.map((book) => (
+                {bookList.length > 0 ? (bookList.map((book) => (
                     <button className="bookCard" key={book.id} onClick={() => handleBookClick(book)}>
                         <img className="thumbnail" src = {book.volumeInfo.imageLinks?.thumbnail} alt={book.id}/>
                         <h2>{book.volumeInfo.title}</h2>
@@ -127,15 +126,16 @@ const SearchPage = () => {
                                 const rating = book.volumeInfo.averageRating
                                 if (rating - i >= 1)
                                 {
-                                    return <img className="star" src="star.png" alt={i}/>
+                                    return <img key={i} className="star" src="star.png" alt={i}/>
                                 }
                                 else
                                 {
-                                    return <img className="star" src="rating.png" alt={i}/>
+                                    return <img key={i} className="star" src="rating.png" alt={i}/>
                                 }
-                            }) : " "}</p>
+                            }) : " "}
+                        </p>
                     </button>
-                ))}
+                ))) : <h3>No results found</h3>}
             </div>
         </div>)}
         {clickBook && (<><div className="bookviewer">
@@ -150,11 +150,11 @@ const SearchPage = () => {
                         const rating = selectedBook.volumeInfo.averageRating
                         if (rating - i >= 1) 
                         {
-                            return <img className="bigStar" src="star.png" alt={i}/>
+                            return <img key={i} className="bigStar" src="star.png" alt={i}/>
                         }
                         else 
                         {
-                            return <img className="bigStar" src="rating.png" alt={i}/>
+                            return <img key={i} className="bigStar" src="rating.png" alt={i}/>
                         }
                     })}
                     </strong> : " "}
@@ -168,7 +168,7 @@ const SearchPage = () => {
                             NLB
                         </button>
                     )}
-                    <button className="Link" onClick={() => window.open(`https://search.worldcat.org/search?q=${isbn}`, '_blank')}>Locate</button>
+                    <button className="Link" onClick={() => window.open(`https://search.worldcat.org/search?q=${encodeURIComponent(isbn ?? selectedBook.volumeInfo.title)}`, '_blank')}>Locate</button>
                     <button className="Link" onClick={() => window.open(`https://www.amazon.sg/s?k=${selectedBook.volumeInfo.title}`, '_blank')}>Amazon</button>
                     <button className="Link" onClick={() => window.open(`https://singapore.kinokuniya.com/products?is_searching=true&keywords=${selectedBook.volumeInfo.title}`, '_blank')}>Kinokuniya</button>
                     <button className="Link" onClick={() => window.open(`https://shopee.sg/search?keyword=${selectedBook.volumeInfo.title}%20book`, '_blank')}>Shopee</button>
@@ -182,12 +182,12 @@ const SearchPage = () => {
                 <p><strong>Page count:</strong> {selectedBook.volumeInfo.pageCount}</p>
                 <p><strong>Category:</strong> {selectedBook.volumeInfo.categories}</p>
                 <p><strong>ISBN: </strong> 
-                    {(selectedBook.volumeInfo.industryIdentifiers?.[1] ?? selectedBook.volumeInfo.industryIdentifiers?.[0])?.identifier ?? "N/A"}
+                    {isbn ?? "N/A"}
                 </p>
             </div>
             <div className="embeddedBookView" id="preview">
-            {isbn && isbn !== "N/A" && selectedBook.accessInfo?.embeddable ? (
-                <EmbeddedViewer isbn={isbn} />
+            {selectedBook.accessInfo?.embeddable ? (
+                <EmbeddedViewer id = {selectedBook.id} />
             ) : (
                 <div style={{ padding: '20px', color: '#777', fontStyle: 'italic' }}>
                 No preview canvas available for this edition.
