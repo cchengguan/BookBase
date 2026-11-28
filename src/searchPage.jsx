@@ -25,18 +25,18 @@ const SearchPage = () => {
     useEffect(() => {
         if (!category) return
         let ignore = false
-
+        setLoading(true)
         const fetchCategory = async () => {
             let query2 = category
             if (category === 'happiness success') query2 = "life purpose"
             else if (category === 'Business & Economics') query2 = "investment strategy"
-
             const res = await fetch(
                 `https://www.googleapis.com/books/v1/volumes?q=subject:${encodeURIComponent(category)}+${encodeURIComponent(query2)}&orderBy=relevance&printType=books&maxResults=40&key=${API_KEY}`)
             const data = await res.json()
-            if (!ignore) 
+            if (!ignore) {
                 setBookList(data.items || [])
                 setLoading(false)
+            }
         }
         fetchCategory()
         return () => { ignore = true }
@@ -62,7 +62,6 @@ const SearchPage = () => {
     }
     const handleCategoryChange = (event) => {
         setSearchItem("")
-        setLoading(true)
         if (!event.target.value)
         {
             test(RECOMMENDED_QUERY)
